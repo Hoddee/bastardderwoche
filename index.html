@@ -227,8 +227,8 @@ const SCORE_NAMES = NAMES.concat(FORMER_NAMES);
 const POINTS = [3,2,1];
 const TZ = "Europe/Berlin";
 const DEFAULT_HOUR = 22;
-/* Ausnahmen: Runde (Sonntag-Datum) -> Endstunde ab Sonntag 0:00 gezählt. 24 = Mitternacht, 34 = Montag 10:00 */
-const HOUR_OVERRIDE = {"2026-11-22": 24};
+/* Ausnahmen: Runde (Sonntag-Datum) -> Endstunde ab Sonntag 0:00 gezählt. 24 = Mitternacht, 46 = Montag 22:00 */
+const HOUR_OVERRIDE = {"2026-11-22": 24, "2026-12-13": 46};
 const CFG = (typeof BDW_CONFIG !== "undefined" && BDW_CONFIG) || {};
 const API = CFG.url ? CFG.url.replace(/\/$/,"") + "/rest/v1/bdw_votes" : null;
 
@@ -278,7 +278,12 @@ function currentDeadline(now){
 }
 /* Zurückgesetzte Runden: alte Stimmen bleiben gespeichert, zählen aber nicht mehr */
 const ROUND_RESET = {"2026-11-15": "2026-11-15-ungueltig", "2026-11-22": "2026-11-22-r2"};
-function weekIdOf(deadline){ const id = ymd(partsAt(deadline - 12*36e5)); return ROUND_RESET[id] || id; }
+function weekIdOf(deadline){
+  let t = deadline - 6e4, p = partsAt(t);
+  for (let i=0; i<7 && p.wd !== "Sun"; i++){ t -= 864e5; p = partsAt(t); }
+  const id = ymd(p);
+  return ROUND_RESET[id] || id;
+}
 let deadline, weekId, prevWeekId;
 function setRound(now){
   deadline = currentDeadline(now);
